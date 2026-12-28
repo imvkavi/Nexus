@@ -9,7 +9,8 @@ class Settings(BaseSettings):
     DEBUG: bool = False
 
     # Database
-    DATABASE_URL: str = "sqlite:///./data/portal.db"
+    #DATABASE_URL: str = "sqlite:///./data/portal.db"
+    DATABASE_URL: str
 
     # Security
     SECRET_KEY: str = "your-super-secret-key-change-in-production-9f8e7d6c5b4a3210"
