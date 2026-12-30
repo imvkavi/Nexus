@@ -67,7 +67,7 @@ jobs:
         run: docker build -t nexus-frontend frontend
 
       - name: Scan image for HIGH and CRITICAL vulnerabilities
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@0.9.0
         with:
           image-ref: nexus-frontend
           format: table
