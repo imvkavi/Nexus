@@ -1,0 +1,70 @@
+name: Backend PR CI
+
+on:
+  pull_request:
+    branches:
+      - main
+    
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  backend-check:
+    name: Backend Python syntax
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Compile Python source
+        working-directory: backend
+        run: python -m compileall -q .
+
+  secrets-scan:
+    name: Scan for committed secrets
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source and history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Scan with Gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GHUB_TOKEN }}
+
+  build-and-scan-images:
+    name: Build and scan backend image
+    needs:
+      - backend-check
+      - secrets-scan
+    runs-on: ubuntu-latest
+   
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build image locally (no registry push)
+        run: docker build -t nexus-backend backend
+
+      - name: Scan image for HIGH and CRITICAL vulnerabilities
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: nexus-backend
+          format: table
+          exit-code: '1'
+          ignore-unfixed: true
+          vuln-type: os
+          severity: HIGH,CRITICAL
+  
