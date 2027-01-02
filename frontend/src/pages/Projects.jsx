@@ -266,7 +266,7 @@ export default function Projects() {
       <div className="header">
         <div className="header-title">
           <h1>Projects</h1>
-          <p>Manage and track your ongoing projects</p>
+          <p>Manage and track projects</p>
         </div>
         <div className="header-actions">
           <button className="btn btn-primary" onClick={() => setShowModal(true)}>
